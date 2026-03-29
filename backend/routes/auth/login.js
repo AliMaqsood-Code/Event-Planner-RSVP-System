@@ -1,0 +1,47 @@
+const express = require('express');
+const router = express.Router();
+const {validationResult} = require('express-validator');
+const jwt = require('jsonwebtoken');
+const {LoginValidation} = require('../../validations/auth/LoginValidation');
+const {findUserByEmail} = require('../../controllers/auth/findUserByEmail');
+const {comparePassword} = require('../../utils/hashing');
+const {sendSuccess,sendError} = require('../../utils/responseFormat');
+
+router.post('/login',LoginValidation, async (req, res) =>{
+        try{
+            const errors = validationResult(req);
+            if(!errors.isEmpty()){
+                return sendError(res,null,errors.array()[0].msg,400);
+            }
+            
+            const {email, password, rememberMe=false} = req.body;
+    
+            const user = await findUserByEmail(email);
+            if (!user){
+                return sendError(res,null,'User not found',404);
+            }
+
+            const isMatch = await comparePassword(password,user.password);
+            if(!isMatch){
+                return sendError(res,null,'Invalid credentials',401);
+            }
+
+            const expiresIn = rememberMe
+                ? parseInt(process.env.REMEMBER_ME_EXPIRATION)
+                : parseInt(process.env.NO_REMEMBER_ME_EXPIRATION);
+
+            const token=jwt.sign({
+                id: user.id,
+                email: user.email,
+            }, process.env.JWT_SECRET_KEY, {expiresIn}
+            );
+
+            sendSuccess(res,{token, user: {id: user.id, email:user.email, name: user.name}},'Login successful',200);
+        } catch (err){
+            console.error('Login error:', err);
+            sendError(res,null,'Server error',500);
+        }
+    }
+);
+
+module.exports = router;
