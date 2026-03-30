@@ -5,7 +5,7 @@
  *     tags:
  *       - Authentication
  *     summary: User Login
- *     description: Authenticates a user with email and password, returns a JWT token for subsequent authenticated requests.
+ *     description: Authenticates a user with email and password, returns a JWT token for subsequent authenticated requests. Includes protection against brute force attacks by blocking accounts after multiple failed login attempts.
  *     requestBody:
  *       required: true
  *       content:
@@ -76,6 +76,21 @@
  *                 message:
  *                   type: string
  *                   example: Email is required
+ *                 data:
+ *                   type: null
+ *       429:
+ *         description: Too many failed login attempts
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: integer
+ *                   example: 429
+ *                 message:
+ *                   type: string
+ *                   example: Too many failed attempts. Try again in 15 minutes.
  *                 data:
  *                   type: null
  *       401:

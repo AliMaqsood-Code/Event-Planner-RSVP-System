@@ -6,6 +6,7 @@ const {LoginValidation} = require('../../validations/auth/LoginValidation');
 const {findUserByEmail} = require('../../controllers/auth/findUserByEmail');
 const {comparePassword} = require('../../utils/hashing');
 const {sendSuccess,sendError} = require('../../utils/responseFormat');
+const {checkBlocked, recordFailedAttempt, resetAttempts} = require('../../utils/loginAttempt');
 
 router.post('/login',LoginValidation, async (req, res) =>{
         try{
@@ -16,6 +17,11 @@ router.post('/login',LoginValidation, async (req, res) =>{
             
             const {email, password, rememberMe=false} = req.body;
     
+            const {blocked, retryAfter} = await checkBlocked(email);
+            if (blocked){
+                return sendError(res,null,`Too many failed attempts. Try again in ${retryAfter} minutes.`,429);
+            }
+
             const user = await findUserByEmail(email);
             if (!user){
                 return sendError(res,null,'User not found',404);
@@ -23,6 +29,7 @@ router.post('/login',LoginValidation, async (req, res) =>{
 
             const isMatch = await comparePassword(password,user.password);
             if(!isMatch){
+                await recordFailedAttempt(email);
                 return sendError(res,null,'Invalid credentials',401);
             }
 
@@ -36,6 +43,7 @@ router.post('/login',LoginValidation, async (req, res) =>{
             }, process.env.JWT_SECRET_KEY, {expiresIn}
             );
 
+            await resetAttempts(email);
             sendSuccess(res,{token, user: {id: user.id, email:user.email, name: user.name}},'Login successful',200);
         } catch (err){
             console.error('Login error:', err);
