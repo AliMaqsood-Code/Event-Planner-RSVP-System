@@ -5,7 +5,7 @@
  *     tags:
  *       - Authentication
  *     summary: User Login
- *     description: Authenticates a user with email and password, returns a JWT token for subsequent authenticated requests. Includes protection against brute force attacks by blocking accounts after multiple failed login attempts.
+ *     description: Authenticates a user with email and password, returns a JWT token for subsequent authenticated requests. Protected by rate limiting middleware and includes protection against brute force attacks by blocking accounts after multiple failed login attempts.
  *     requestBody:
  *       required: true
  *       content:

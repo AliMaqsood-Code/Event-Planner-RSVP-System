@@ -7,8 +7,9 @@ const {findUserByEmail} = require('../../controllers/auth/findUserByEmail');
 const {comparePassword} = require('../../utils/hashing');
 const {sendSuccess,sendError} = require('../../utils/responseFormat');
 const {checkBlocked, recordFailedAttempt, resetAttempts} = require('../../utils/loginAttempt');
+const rateLimit = require('../../middlewares/rateLimit');
 
-router.post('/login',LoginValidation, async (req, res) =>{
+router.post('/login',rateLimit ,LoginValidation, async (req, res) =>{
         try{
             const errors = validationResult(req);
             if(!errors.isEmpty()){
