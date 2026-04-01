@@ -2,14 +2,14 @@ const express = require('express');
 const router = express.Router();
 const {validationResult} = require('express-validator');
 const jwt = require('jsonwebtoken');
-const {LoginValidation} = require('../../validations/auth/LoginValidation');
+const {loginValidation} = require('../../validations/auth/loginValidation');
 const {findUserByEmail} = require('../../controllers/auth/findUserByEmail');
 const {comparePassword} = require('../../utils/hashing');
 const {sendSuccess,sendError} = require('../../utils/responseFormat');
 const {checkBlocked, recordFailedAttempt, resetAttempts} = require('../../utils/loginAttempt');
 const rateLimit = require('../../middlewares/rateLimit');
 
-router.post('/login',rateLimit ,LoginValidation, async (req, res) =>{
+router.post('/login',rateLimit() ,loginValidation, async (req, res) =>{
         try{
             const errors = validationResult(req);
             if(!errors.isEmpty()){

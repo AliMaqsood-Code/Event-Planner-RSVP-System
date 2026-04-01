@@ -14,9 +14,11 @@ if(process.env.SWAGGER_ENABLE === 'true'){
 
 // Routes
 const authLoginRoutes = require('./routes/auth/login');
+const authRegisterRoutes = require('./routes/auth/register');
 
 // API Routes
 app.use('/api/v1/auth', authLoginRoutes);
+app.use('/api/v1/auth', authRegisterRoutes);
 
 // Health check endpoint
 app.get('/health', (req, res) => {
